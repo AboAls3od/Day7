@@ -1,0 +1,19 @@
+@model IEnumerable<BookCardDto>
+@{
+    var books = Model?.ToList() ?? new List<BookCardDto>();
+}
+
+@if (books.Any())
+{
+    <div class="related-books mt-4">
+        <h5 class="mb-3">Related Books</h5>
+        <div class="row g-3">
+            @foreach (var book in books)
+            {
+                <div class="col-md-4 col-lg-3">
+                    <partial name="~/Views/Shared/_BookCard.cshtml" model="book" />
+                </div>
+            }
+        </div>
+    </div>
+}

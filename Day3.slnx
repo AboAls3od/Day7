@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Repositories/Repositories.csproj" Id="79c18190-958e-4323-be76-0a451f8b3237" />
+  <Project Path="Task1/LibraryManagementSystem.csproj" />
+  <Project Path="WebApplication1/WebApplication1.csproj" Id="01602c0e-4a18-45a4-8fee-c3ceeb82df81" />
+</Solution>

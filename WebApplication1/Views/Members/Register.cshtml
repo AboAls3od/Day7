@@ -1,0 +1,84 @@
+@model WebApplication1.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register as Member";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="text-center">@ViewData["Title"]</h2>
+        <form asp-action="Register" method="post" class="mt-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MemberType" class="form-label"></label>
+                <select asp-for="MemberType" id="memberTypeSelect" class="form-select" onchange="toggleFields()">
+                    <option value="">-- Select Member Type --</option>
+                    <option value="Provider">Provider</option>
+                    <option value="Client">Client</option>
+                </select>
+                <span asp-validation-for="MemberType" class="text-danger"></span>
+            </div>
+
+            <div id="providerFields" style="display:none;" class="p-3 border rounded mb-3 bg-light">
+                <h5 class="mb-3">Provider Specific Information</h5>
+                <div class="mb-3">
+                    <label asp-for="CompanyName" class="form-label"></label>
+                    <input asp-for="CompanyName" class="form-control" />
+                    <span asp-validation-for="CompanyName" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="ServiceType" class="form-label"></label>
+                    <input asp-for="ServiceType" class="form-control" />
+                    <span asp-validation-for="ServiceType" class="text-danger"></span>
+                </div>
+            </div>
+
+           
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary">Register</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+         Html.RenderPartial("_ValidationScriptsPartial");
+    }
+    <script>
+        function toggleFields() {
+            var selectedType = document.getElementById("memberTypeSelect").value;
+            var providerFields = document.getElementById("providerFields");
+            var clientFields = document.getElementById("clientFields");
+
+            if (selectedType === "Provider") {
+                providerFields.style.display = "block";
+                clientFields.style.display = "none";
+            } else if (selectedType === "Client") {
+                providerFields.style.display = "none";
+                clientFields.style.display = "block";
+            } else {
+                providerFields.style.display = "none";
+                clientFields.style.display = "none";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            toggleFields();
+        });
+    </script>
+}

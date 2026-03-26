@@ -1,0 +1,287 @@
+@using LibraryManagementSystem.Entities
+@model List<Book>
+@{
+    ViewData["Title"] = "Books";
+}
+
+<style>
+    body {
+        background-color: #f6f8fb;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .page-title {
+        font-weight: 700;
+        color: #1a1d20;
+    }
+    .add-book-btn {
+        background-color: #1a42b1;
+        color: white;
+        border-radius: 6px;
+        font-weight: 600;
+        padding: 8px 16px;
+    }
+    .add-book-btn:hover {
+        background-color: #152d75;
+        color: white;
+    }
+    .custom-card {
+        border: 1px solid #eaeaea;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        border-top: 4px solid #4a68c4 !important;
+        background-color: white;
+        padding: 20px;
+        transition: transform 0.2s ease;
+    }
+    .custom-card:hover {
+        transform: translateY(-2px);
+    }
+    .book-meta {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #6c757d;
+    }
+    .book-title {
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: #212529;
+        margin-top: 15px;
+        margin-bottom: 5px;
+    }
+    .book-author {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+    .book-isbn {
+        color: #adb5bd;
+        font-size: 0.85rem;
+    }
+    .card-footer-custom {
+        padding-top: 15px;
+        margin-top: 25px;
+    }
+    .action-icon {
+        color: #adb5bd;
+        margin-left: 10px;
+        font-size: 1.1rem;
+        transition: color 0.2s;
+        text-decoration: none;
+    }
+    .action-icon.view:hover { color: #6c757d; }
+    .action-icon.edit:hover { color: #6c757d; }
+    .action-icon.delete { color: #dc3545; opacity: 0.7; }
+    .action-icon.delete:hover { opacity: 1; }
+    
+    /* Pagination Styles */
+    .pagination {
+        margin-top: 40px;
+        margin-bottom: 40px;
+    }
+    .page-link {
+        border: none;
+        color: #6c757d;
+        background: transparent;
+        font-weight: 500;
+        padding: 8px 12px;
+        margin: 0 4px;
+        border-radius: 6px;
+    }
+    .page-item.active .page-link {
+        background-color: #1a42b1;
+        color: white;
+    }
+    .page-item.disabled .page-link {
+        color: #ced4da;
+    }
+    .search-input {
+        background-color: white;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<div class="container-fluid mt-4">
+    <div class="row align-items-center mb-4">
+        <div class="col">
+            <h2 class="page-title mb-1">Books</h2>
+            <p class="text-muted mb-0" style="font-size: 0.9rem;">Browse, search, and manage your book collection.</p>
+        </div>
+        <div class="col-auto">
+            <a href="/Books/Create" class="btn add-book-btn text-decoration-none">+ Add Book</a>
+        </div>
+    </div>
+
+    <!-- Exact UI Filter Bar -->
+    <form method="get" action="/Books/Index">
+        <div class="d-flex align-items-center mb-4 gap-3">
+            <div class="input-group search-input" style="width: 350px;">
+                <span class="input-group-text bg-transparent border-0 text-muted px-3"><i class="bi bi-search"></i></span>
+                <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" class="form-control border-0 bg-transparent ps-0 shadow-none" placeholder="Search books..." onchange="this.form.submit()" />
+            </div>
+            
+            <div style="width: 200px;">
+                <select name="categoryId" class="form-select search-input shadow-none text-dark fw-500" asp-items="ViewBag.Categories" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+            
+            <div class="text-muted fw-500 ms-2" style="font-size: 0.95rem;">
+                @Model.Count books
+            </div>
+
+            <!-- Hidden inputs specifically requested by Requirements (Price filtering) but not heavily breaking UI -->
+            <input type="hidden" name="minPrice" value="@ViewBag.MinPrice" />
+            <input type="hidden" name="maxPrice" value="@ViewBag.MaxPrice" />
+            <input type="hidden" name="sortBy" value="@ViewBag.SortBy" />
+        </div>
+    </form>
+
+    @if (Model.Count > 0)
+    {
+        <div class="row gx-4 gy-4" id="books-grid">
+            @foreach (var book in Model)
+            {
+                <div class="col-md-6 col-lg-4 book-item">
+                    <div class="custom-card h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="book-meta">@(book.Category?.Name ?? "General")</span>
+                            <span class="book-meta" style="color:#adb5bd;">@book.PublishYear</span>
+                        </div>
+                        
+                        <h5 class="book-title">@book.Title</h5>
+                        <p class="book-author mb-2">@book.Author?.Name</p>
+                        <p class="book-isbn mb-auto">@book.ISBN</p>
+
+                        <div class="d-flex justify-content-between align-items-center card-footer-custom px-0 pb-0">
+                            <span class="text-muted" style="font-size: 0.85rem;">
+                                <i class="bi bi-calendar3 me-1"></i> @DateTime.Now.ToString("M/d/yyyy")
+                            </span>
+                            <div class="d-flex gap-2 mt-2">
+                                <a href="/Books/Details/@book.Id" class="btn btn-sm btn-primary shadow-sm"><i class="bi bi-eye"></i> View Details</a>
+                                <a href="/Books/Edit/@book.Id" class="btn btn-sm btn-outline-secondary shadow-sm"><i class="bi bi-pencil"></i> Edit</a>
+                                <a href="/Books/Delete/@book.Id" class="btn btn-sm btn-outline-danger shadow-sm"><i class="bi bi-trash"></i> Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <nav>
+            <ul id="pages" class="pagination justify-content-center">
+            </ul>
+        </nav>
+    }
+    else
+    {
+        <div class="mt-5 p-5 text-center text-muted border rounded bg-white">
+            <h4>No books matched your search.</h4>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        var currentPageIndex = 0;
+        var itemsPerPage = 6;
+        var bookItems = document.getElementsByClassName("book-item");
+        var totalItems = bookItems.length;
+        var totalPages = Math.ceil(totalItems / itemsPerPage);
+
+
+
+
+        window.onload = function () {
+            if (totalItems == 0) return;
+            showPage(0);
+        };
+
+        function renderPagination() {
+            var pagesUl = document.getElementById("pages");
+            pagesUl.innerHTML = ""; 
+
+            var prevLi = document.createElement("li");
+            prevLi.className = "page-item";
+            if (currentPageIndex === 0) {
+                prevLi.className += " disabled d-none";
+            }
+            var prevA = document.createElement("a");
+            prevA.className = "page-link text-muted";
+            prevA.href = "#";
+            prevA.innerHTML = "<i class=\"bi bi-chevron-left\" style=\"font-size: 0.75rem;\"></i> Previous";
+            prevA.onclick = function (e) {
+                e.preventDefault();
+                if (currentPageIndex > 0) {
+                    showPage(currentPageIndex - 1);
+                }
+            };
+            prevLi.appendChild(prevA);
+            pagesUl.appendChild(prevLi);
+
+            for (var i = 0; i < totalPages; i++) {
+                var li = document.createElement("li");
+                li.className = "page-item " + (currentPageIndex === i ? "active" : "");
+                
+                var a = document.createElement("a");
+                a.className = "page-link";
+                a.href = "#";
+                a.innerHTML = (i + 1);
+                
+                (function (pageIndex) {
+                    a.onclick = function (e) {
+                        e.preventDefault();
+                        showPage(pageIndex);
+                    };
+                })(i);
+                
+                li.appendChild(a);
+                pagesUl.appendChild(li);
+            }
+
+
+
+
+
+
+           
+
+
+            // Exact Mockup 'Next' rendering
+            var nextLi = document.createElement("li");
+            nextLi.className = "page-item";
+            if (currentPageIndex >= totalPages - 1) {
+                nextLi.className += " disabled";
+            }
+            var nextA = document.createElement("a");
+            nextA.className = "page-link text-muted";
+            nextA.href = "#";
+            nextA.innerHTML = "Next <i class=\"bi bi-chevron-right\" style=\"font-size: 0.75rem;\"></i>";
+            nextA.onclick = function (e) {
+                e.preventDefault();
+                if (currentPageIndex < totalPages - 1) {
+                    showPage(currentPageIndex + 1);
+                }
+            };
+            nextLi.appendChild(nextA);
+            pagesUl.appendChild(nextLi);
+        }
+
+        function showPage(pageIndex) {
+            currentPageIndex = pageIndex;
+            var start = pageIndex * itemsPerPage;
+            var end = start + itemsPerPage;
+
+            for (var j = 0; j < bookItems.length; j++) {
+                if (j >= start && j < end) {
+                    bookItems[j].style.display = "block";
+                } else {
+                    bookItems[j].style.display = "none";
+                }
+            }
+
+            renderPagination();
+        }
+    </script>
+}

@@ -1,0 +1,97 @@
+@using Microsoft.AspNetCore.Identity
+@using LibraryManagementSystem.Entities
+@inject SignInManager<Librarain> SignInManager
+@inject UserManager<Librarain> UserManager
+
+@{
+    var title = ViewData["Title"] ?? "LibraryMS";
+    var currentDate = TempData.Peek("CurrentDate") as string;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title - LibraryMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body { background-color: #f5f7fb; }
+        .lm-shell { min-height: 100vh; display: flex; flex-direction: column; }
+        .lm-main { flex: 1 0 auto; }
+        .lm-footer { flex-shrink: 0; }
+        .lm-card { border-radius: 18px; box-shadow: 0 12px 30px rgba(15,23,42,.08); }
+        .lm-pill-nav .nav-link { border-radius: 999px; padding-inline: 1.5rem; }
+        .lm-pill-nav .nav-link.active { background: #0d6efd; color: #fff !important; }
+    </style>
+</head>
+<body>
+<div class="lm-shell">
+    <header class="bg-white border-bottom">
+        <nav class="navbar navbar-expand-lg navbar-light container py-3">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">LibraryMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto lm-pill-nav">
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        var user = await UserManager.GetUserAsync(User);
+                        <li class="nav-item d-flex align-items-center me-3">
+                            <span class="text-primary fw-bold">Hello, @(user?.FullName ?? User.Identity?.Name)!</span>
+                        </li>
+                        <li class="nav-item">
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="form-inline m-0">
+                                <button type="submit" class="nav-link btn btn-link text-danger border-0">Logout</button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="Register">Register</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                        </li>
+                    }
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewBag.ActivePage=="Home"?"active":"")" asp-controller="Home" asp-action="Index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewBag.ActivePage=="Books"?"active":"")" asp-controller="Books" asp-action="Index">Books</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewBag.ActivePage=="Categories"?"active":"")" href="#">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewBag.ActivePage=="Authors"?"active":"")" href="#">Authors</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="lm-main container my-4">
+       
+        @RenderSection("PageHeader", required: false)
+
+        <div class="card lm-card">
+            <div class="card-body">
+                @RenderBody()
+            </div>
+        </div>
+    </main>
+
+    <footer class="lm-footer text-center text-muted py-3">
+        <small>LibraryMS &copy; @DateTime.Now.Year</small>
+    </footer>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
